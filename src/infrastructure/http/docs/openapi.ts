@@ -164,6 +164,40 @@ export const openApiDocument = {
         },
       },
     },
+    '/pokedex/suggest': {
+      get: {
+        tags: ['Pokedex'],
+        summary: 'Sugere espécies da PokéAPI pelo nome (busca enquanto o usuário digita)',
+        parameters: [
+          {
+            name: 'q',
+            in: 'query',
+            required: true,
+            schema: { type: 'string', example: 'pika' },
+            description:
+              'Trecho do nome (letras, números e hífen). Nomes que começam com ele vêm primeiro.',
+          },
+          {
+            name: 'limit',
+            in: 'query',
+            required: false,
+            schema: { type: 'integer', minimum: 1, maximum: 20, default: 8 },
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Espécies encontradas, na ordem da Pokédex (lista vazia se nenhuma).',
+            content: {
+              'application/json': {
+                schema: { type: 'array', items: { $ref: '#/components/schemas/PokedexSpecies' } },
+              },
+            },
+          },
+          '400': { $ref: '#/components/responses/ValidationError' },
+          '502': { $ref: '#/components/responses/BadGateway' },
+        },
+      },
+    },
     '/trainers': {
       get: {
         tags: ['Trainers'],
@@ -634,6 +668,18 @@ export const openApiDocument = {
           types: { type: 'array', items: { type: 'string' } },
           baseStats: { $ref: '#/components/schemas/PokemonBaseStats' },
           imageUrl: { type: 'string', format: 'uri' },
+        },
+      },
+      PokedexSpecies: {
+        type: 'object',
+        properties: {
+          pokedexNumber: { type: 'integer', example: 25 },
+          name: { type: 'string', example: 'pikachu' },
+          imageUrl: {
+            type: 'string',
+            example:
+              'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png',
+          },
         },
       },
       PokedexEntry: {

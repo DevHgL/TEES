@@ -137,6 +137,36 @@ button.danger {
   min-width: 180px;
 }
 
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.suggestions:empty {
+  display: none;
+}
+.suggestions .muted {
+  margin: 0;
+}
+button.suggestion {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 12px 2px 4px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+button.suggestion:hover {
+  border-color: var(--accent);
+}
+button.suggestion img {
+  width: 32px;
+  height: 32px;
+}
+
 .tabs {
   display: flex;
   gap: 4px;

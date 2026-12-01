@@ -12,3 +12,8 @@ export const pokemonNameSchema = z
 export const searchPokedexQuerySchema = z.object({
   name: pokemonNameSchema,
 });
+
+export const suggestPokedexQuerySchema = z.object({
+  q: pokemonNameSchema,
+  limit: z.coerce.number().int().min(1).max(20).default(8),
+});

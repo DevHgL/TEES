@@ -25,6 +25,16 @@ function speciesPayload(id: number, name: string): unknown {
 /** Sobe uma PokéAPI falsa: os testes E2E não dependem da internet nem da API real. */
 export function startPokeApiStub(port: number): Promise<Server> {
   const server = createServer((req, res) => {
+    if (/^\/api\/v2\/pokemon\/?\?/.test(req.url ?? '')) {
+      const results = SPECIES.map((name, i) => ({
+        name,
+        url: `https://pokeapi.co/api/v2/pokemon/${i + 1}/`,
+      }));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ count: results.length, results }));
+      return;
+    }
+
     const name = /^\/api\/v2\/pokemon\/([^/?]+)/.exec(req.url ?? '')?.[1];
     const index = name ? SPECIES.indexOf(decodeURIComponent(name)) : -1;
 
