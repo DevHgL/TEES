@@ -258,14 +258,21 @@ $('#delete-account-form').addEventListener('submit', async (e) => {
 
 // ---------- pokédex ----------
 
-$('#search-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const name = e.target.name.value.trim();
+const SUGGESTION_LIMIT = 6;
+const SEARCH_DEBOUNCE_MS = 250;
+let searchTimer;
+// Descarta respostas atrasadas: só a busca mais recente pode desenhar na tela.
+let suggestSeq = 0;
+let entrySeq = 0;
+
+async function showPokedexEntry(name) {
+  const seq = ++entrySeq;
   const out = $('#search-result');
   out.innerHTML = '<p class="muted">Buscando...</p>';
 
   try {
     const p = await api(`/pokedex/search?name=${encodeURIComponent(name)}`);
+    if (seq !== entrySeq) return;
     out.innerHTML = pokemonCard(p, {
       big: true,
       subtitle: `#${p.pokedexNumber} · ${p.height} m · ${p.weight} kg`,
@@ -274,8 +281,68 @@ $('#search-form').addEventListener('submit', async (e) => {
     });
     $('#capture-btn').addEventListener('click', () => capture(p.name));
   } catch (err) {
+    if (seq !== entrySeq) return;
     out.innerHTML = `<p class="error">${escapeHtml(err.message)}</p>`;
   }
+}
+
+/** Sugere espécies da PokéAPI (todas as gerações) enquanto o usuário digita. */
+async function suggestPokemons(query) {
+  const seq = ++suggestSeq;
+  const list = $('#search-suggestions');
+
+  if (!query) {
+    list.innerHTML = '';
+    return;
+  }
+
+  try {
+    const params = new URLSearchParams({ q: query, limit: SUGGESTION_LIMIT });
+    const data = await api(`/pokedex/suggest?${params}`);
+    if (seq !== suggestSeq) return;
+
+    list.innerHTML = data.length
+      ? data
+          .map(
+            (p) => `<button type="button" class="suggestion" data-name="${escapeHtml(p.name)}">
+              ${p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="" />` : ''}${escapeHtml(p.name)}
+            </button>`,
+          )
+          .join('')
+      : '<p class="muted">Nenhum Pokémon com esse nome.</p>';
+
+    // Uma única sugestão, ou nome digitado por inteiro: já mostra o Pokémon.
+    const exact = data.find((p) => p.name.toLowerCase() === query.toLowerCase());
+    const match = exact ?? (data.length === 1 ? data[0] : null);
+    if (match) showPokedexEntry(match.name);
+  } catch {
+    if (seq === suggestSeq) list.innerHTML = '';
+  }
+}
+
+$('#search-form').name.addEventListener('input', (e) => {
+  clearTimeout(searchTimer);
+  // Mesmo formato dos nomes da PokéAPI: "Mr. Mime" vira "mr-mime".
+  const query = e.target.value
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9-]/g, '');
+  searchTimer = setTimeout(() => suggestPokemons(query), SEARCH_DEBOUNCE_MS);
+});
+
+$('#search-suggestions').addEventListener('click', (e) => {
+  const button = e.target.closest('.suggestion');
+  if (!button) return;
+  $('#search-form').name.value = button.dataset.name;
+  showPokedexEntry(button.dataset.name);
+});
+
+// Enter busca exatamente o nome digitado.
+$('#search-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  clearTimeout(searchTimer);
+  showPokedexEntry(e.target.name.value.trim());
 });
 
 async function capture(pokemonName) {

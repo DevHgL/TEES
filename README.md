@@ -138,14 +138,15 @@ Legenda de acesso: 🌐 público · 🔑 autenticado (`Authorization: Bearer <to
 
 ### Pokédex, Treinadores e Capturas (Entrega 2)
 
-| Método | Rota                                   | Acesso | Descrição                                            |
-| ------ | -------------------------------------- | ------ | ---------------------------------------------------- |
-| GET    | `/api/v1/pokedex/search?name=pikachu`  | 🌐     | Consulta direto na PokéAPI e retorna o DTO formatado |
-| GET    | `/api/v1/trainers`                     | 🛡️     | Lista paginada (`?search=&page=&limit=`), com e-mail |
-| POST   | `/api/v1/trainers`                     | 🌐     | ⚠️ Descontinuada: use `/auth/register`               |
-| POST   | `/api/v1/trainers/:trainerId/captures` | 🔑     | ⚠️ Descontinuada: use `/me/team/catch`               |
-| GET    | `/api/v1/trainers/:trainerId/team`     | 🌐     | Time público de um treinador (sem dados pessoais)    |
-| GET    | `/api/v1/stats`                        | 🌐     | Estatísticas agregadas (totais, rankings, por tipo)  |
+| Método | Rota                                   | Acesso | Descrição                                               |
+| ------ | -------------------------------------- | ------ | ------------------------------------------------------- |
+| GET    | `/api/v1/pokedex/search?name=pikachu`  | 🌐     | Consulta direto na PokéAPI e retorna o DTO formatado    |
+| GET    | `/api/v1/pokedex/suggest?q=pika`       | 🌐     | Sugere espécies da PokéAPI pelo nome (busca ao digitar) |
+| GET    | `/api/v1/trainers`                     | 🛡️     | Lista paginada (`?search=&page=&limit=`), com e-mail    |
+| POST   | `/api/v1/trainers`                     | 🌐     | ⚠️ Descontinuada: use `/auth/register`                  |
+| POST   | `/api/v1/trainers/:trainerId/captures` | 🔑     | ⚠️ Descontinuada: use `/me/team/catch`                  |
+| GET    | `/api/v1/trainers/:trainerId/team`     | 🌐     | Time público de um treinador (sem dados pessoais)       |
+| GET    | `/api/v1/stats`                        | 🌐     | Estatísticas agregadas (totais, rankings, por tipo)     |
 
 **Regra de negócio:** o time ativo comporta no máximo **6 Pokémons**; a 7ª captura retorna `422`.
 

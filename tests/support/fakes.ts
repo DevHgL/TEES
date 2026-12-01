@@ -1,6 +1,6 @@
 import { IPasswordHasher } from '@application/ports/IPasswordHasher';
 import { AccessTokenPayload, ITokenService } from '@application/ports/ITokenService';
-import { IPokeApiGateway, PokedexEntry } from '@domain/gateways/IPokeApiGateway';
+import { IPokeApiGateway, PokedexEntry, PokedexSpecies } from '@domain/gateways/IPokeApiGateway';
 
 /** Constrói uma entrada da Pokédex com atributos fixos. */
 export function makePokedexEntry(name: string, pokedexNumber = 25): PokedexEntry {
@@ -32,6 +32,15 @@ export class FakePokeApiGateway implements IPokeApiGateway {
     this.calls++;
     const index = this.known.indexOf(name.toLowerCase());
     return index === -1 ? null : makePokedexEntry(name.toLowerCase(), index + 1);
+  }
+
+  async listSpecies(): Promise<PokedexSpecies[]> {
+    this.calls++;
+    return this.known.map((name, i) => ({
+      pokedexNumber: i + 1,
+      name,
+      imageUrl: `https://img.test/${i + 1}.png`,
+    }));
   }
 }
 

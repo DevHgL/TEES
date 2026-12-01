@@ -65,9 +65,15 @@
     <main>
       <section id="tab-pokedex">
         <form id="search-form" class="search">
-          <input name="name" placeholder="Buscar na PokéAPI (ex: pikachu)" required />
+          <input
+            name="name"
+            placeholder="Digite o nome de um Pokémon (ex: pika)"
+            autocomplete="off"
+            required
+          />
           <button type="submit">Buscar</button>
         </form>
+        <div id="search-suggestions" class="suggestions"></div>
         <div id="search-result"></div>
       </section>
 
